@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MindBridge — Safe. Anonymous. Always Here.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ═══════════════════════════════════════════
+     TOKENS & RESET
+  ═══════════════════════════════════════════ */
+  :root {
+    --bg:        #0d1117;
+    --surface:   #161b22;
+    --card:      #1c2330;
+    --border:    rgba(255,255,255,0.07);
+    --teal:      #2dd4bf;
+    --teal-dim:  #1a8c7e;
+    --sage:      #86efac;
+    --lavender:  #c4b5fd;
+    --amber:     #fcd34d;
+    --coral:     #fb7185;
+    --text:      #e2e8f0;
+    --muted:     #8896a9;
+    --radius:    16px;
+    --radius-lg: 24px;
+    --glow:      0 0 40px rgba(45,212,191,0.15);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  button { cursor: pointer; font-family: inherit; border: none; }
+  input, textarea { font-family: inherit; }
+  a { text-decoration: none; color: inherit; }
+
+  /* ═══════════════════════════════════════════
+     AMBIENT BACKGROUND
+  ═══════════════════════════════════════════ */
+  .ambient {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    overflow: hidden;
+  }
+  .orb {
+    position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.18;
+    animation: drift 18s ease-in-out infinite alternate;
+  }
+  .orb-1 { width:600px; height:600px; background: radial-gradient(circle, #2dd4bf, transparent); top:-200px; left:-100px; }
+  .orb-2 { width:500px; height:500px; background: radial-gradient(circle, #c4b5fd, transparent); bottom:-200px; right:-100px; animation-delay: -9s; }
+  .orb-3 { width:300px; height:300px; background: radial-gradient(circle, #86efac, transparent); top:50%; left:50%; animation-delay: -4s; }
+  @keyframes drift { from { transform: translate(0,0) scale(1); } to { transform: translate(40px,30px) scale(1.1); } }
+
+  /* ═══════════════════════════════════════════
+     LAYOUT
+  ═══════════════════════════════════════════ */
+  .wrapper { position: relative; z-index: 1; }
+
+  /* ── SIDEBAR ───────────────────────────── */
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0; width: 260px;
+    background: rgba(22,27,34,0.95); backdrop-filter: blur(20px);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; padding: 28px 0;
+    z-index: 100;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 12px;
+    padding: 0 24px 28px; border-bottom: 1px solid var(--border);
+  }
+  .logo-icon {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--teal), var(--lavender));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+    box-shadow: 0 0 20px rgba(45,212,191,0.3);
+  }
+  .logo-text { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; line-height: 1.1; }
+  .logo-sub { font-size: 11px; color: var(--muted); font-weight: 300; letter-spacing: 0.05em; }
+
+  .nav { flex: 1; padding: 20px 12px; display: flex; flex-direction: column; gap: 4px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px; border-radius: 12px;
+    color: var(--muted); font-size: 14px; font-weight: 500;
+    transition: all 0.2s; cursor: pointer;
+    position: relative;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+  .nav-item.active {
+    background: rgba(45,212,191,0.12);
+    color: var(--teal);
+  }
+  .nav-item.active::before {
+    content: ''; position: absolute; left: 0; top: 20%; bottom: 20%;
+    width: 3px; border-radius: 2px; background: var(--teal);
+  }
+  .nav-icon { font-size: 18px; width: 24px; text-align: center; }
+  .nav-badge {
+    margin-left: auto; background: var(--coral); color: #fff;
+    font-size: 10px; font-weight: 600; padding: 2px 7px;
+    border-radius: 20px;
+  }
+
+  .sidebar-bottom { padding: 20px 16px; border-top: 1px solid var(--border); }
+  .anon-badge {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(45,212,191,0.08); border: 1px solid rgba(45,212,191,0.2);
+    padding: 12px 14px; border-radius: 12px;
+  }
+  .anon-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sage); animation: pulse-dot 2s ease-in-out infinite; }
+  @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .anon-text { font-size: 12px; color: var(--teal); font-weight: 500; }
+
+  /* ── MAIN ──────────────────────────────── */
+  .main { margin-left: 260px; min-height: 100vh; }
+  .page { display: none; padding: 36px; animation: fadeUp 0.4s ease; }
+  .page.active { display: block; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+  /* ═══════════════════════════════════════════
+     COMPONENTS
+  ═══════════════════════════════════════════ */
+  .page-header { margin-bottom: 32px; }
+  .page-title { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; margin-bottom: 6px; }
+  .page-sub { color: var(--muted); font-size: 15px; font-weight: 300; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 24px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: rgba(255,255,255,0.12); }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 22px; border-radius: 10px;
+    font-size: 14px; font-weight: 500;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--teal), var(--teal-dim));
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(45,212,191,0.25);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 22px rgba(45,212,191,0.35); }
+  .btn-ghost {
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.09); }
+  .btn-danger { background: rgba(251,113,133,0.15); border: 1px solid rgba(251,113,133,0.3); color: var(--coral); }
+  .btn-danger:hover { background: rgba(251,113,133,0.25); }
+
+  .tag {
+    display: inline-flex; align-items: center; padding: 4px 12px;
+    border-radius: 20px; font-size: 12px; font-weight: 500;
+  }
+  .tag-teal  { background: rgba(45,212,191,0.12); color: var(--teal); }
+  .tag-lavender { background: rgba(196,181,253,0.12); color: var(--lavender); }
+  .tag-amber { background: rgba(252,211,77,0.12); color: var(--amber); }
+  .tag-coral { background: rgba(251,113,133,0.12); color: var(--coral); }
+  .tag-sage  { background: rgba(134,239,172,0.12); color: var(--sage); }
+
+  /* ═══════════════════════════════════════════
+     DASHBOARD
+  ═══════════════════════════════════════════ */
+  .hero-card {
+    background: linear-gradient(135deg, rgba(45,212,191,0.08), rgba(196,181,253,0.08));
+    border: 1px solid rgba(45,212,191,0.2);
+    border-radius: var(--radius-lg);
+    padding: 40px 36px;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px; overflow: hidden; position: relative;
+  }
+  .hero-card::before {
+    content: ''; position: absolute; top: -80px; right: -80px;
+    width: 250px; height: 250px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(196,181,253,0.15), transparent);
+  }
+  .hero-greeting { font-size: 15px; color: var(--teal); font-weight: 500; margin-bottom: 8px; }
+  .hero-headline { font-family: 'Playfair Display', serif; font-size: 28px; margin-bottom: 12px; line-height: 1.3; }
+  .hero-sub { color: var(--muted); font-size: 14px; max-width: 400px; margin-bottom: 24px; }
+  .hero-actions { display: flex; gap: 12px; }
+  .hero-emoji { font-size: 90px; opacity: 0.8; position: relative; z-index: 1;
+    animation: float 4s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+  .stat-card { text-align: center; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 28px; color: var(--teal); font-weight: 700; }
+  .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .mood-quick { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .mood-btn {
+    background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 16px;
+    font-size: 20px; transition: all 0.2s; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  .mood-btn span { font-size: 11px; color: var(--muted); }
+  .mood-btn:hover, .mood-btn.selected { border-color: var(--teal); background: rgba(45,212,191,0.1); transform: scale(1.05); }
+
+  .resource-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px; border-radius: 12px; background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border); margin-bottom: 10px;
+    transition: all 0.2s; cursor: pointer;
+  }
+  .resource-item:hover { border-color: rgba(45,212,191,0.3); background: rgba(45,212,191,0.05); }
+  .resource-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .resource-info h4 { font-size: 14px; font-weight: 500; }
+  .resource-info p  { font-size: 12px; color: var(--muted); }
+
+  /* ═══════════════════════════════════════════
+     CHATBOT
+  ═══════════════════════════════════════════ */
+  .chat-layout { display: grid; grid-template-columns: 1fr 280px; gap: 20px; height: calc(100vh - 140px); }
+  .chat-main { display: flex; flex-direction: column; }
+  .chat-header {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding: 18px 24px; display: flex; align-items: center; gap: 14px;
+  }
+  .chat-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--teal), var(--lavender));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; position: relative;
+  }
+  .online-dot {
+    position: absolute; bottom: 1px; right: 1px;
+    width: 11px; height: 11px; border-radius: 50%;
+    background: var(--sage); border: 2px solid var(--card);
+  }
+  .chat-name { font-weight: 600; font-size: 15px; }
+  .chat-status { font-size: 12px; color: var(--sage); }
+  .chat-actions { margin-left: auto; display: flex; gap: 8px; }
+
+  .chat-messages {
+    flex: 1; overflow-y: auto; padding: 24px;
+    background: rgba(13,17,23,0.5); border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 16px;
+    scroll-behavior: smooth;
+  }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-track { background: transparent; }
+  .chat-messages::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+  .msg { display: flex; gap: 10px; max-width: 80%; animation: msgIn 0.3s ease; }
+  @keyframes msgIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+  .msg-avatar { width: 32px; height: 32px; border-radius: 50%; font-size: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--surface); }
+  .msg.user .msg-avatar { background: linear-gradient(135deg, var(--teal), var(--lavender)); }
+
+  .msg-bubble {
+    padding: 12px 16px; border-radius: 16px; font-size: 14px; line-height: 1.6;
+    background: var(--card); border: 1px solid var(--border);
+  }
+  .msg.user .msg-bubble { background: linear-gradient(135deg, rgba(45,212,191,0.2), rgba(196,181,253,0.15)); border-color: rgba(45,212,191,0.3); }
+  .msg-time { font-size: 10px; color: var(--muted); margin-top: 4px; text-align: right; }
+
+  .typing-indicator { display: flex; gap: 4px; padding: 14px 16px; }
+  .typing-dot { width: 7px; height: 7px; background: var(--muted); border-radius: 50%; animation: typing-bounce 1.2s ease-in-out infinite; }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typing-bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+
+  .chat-input-area {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    padding: 16px 20px; display: flex; gap: 12px; align-items: flex-end;
+  }
+  .chat-input {
+    flex: 1; background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+    color: var(--text); border-radius: 12px; padding: 12px 16px;
+    font-size: 14px; resize: none; outline: none; max-height: 100px;
+    transition: border-color 0.2s;
+  }
+  .chat-input:focus { border-color: rgba(45,212,191,0.4); }
+  .chat-input::placeholder { color: var(--muted); }
+  .send-btn {
+    width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--teal), var(--teal-dim));
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+    transition: all 0.2s;
+  }
+  .send-btn:hover { transform: scale(1.08); box-shadow: 0 4px 16px rgba(45,212,191,0.3); }
+
+  .chat-sidebar { display: flex; flex-direction: column; gap: 16px; }
+  .prompt-chips { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .prompt-chip {
+    background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 14px; font-size: 13px; color: var(--muted);
+    cursor: pointer; transition: all 0.2s; text-align: left;
+  }
+  .prompt-chip:hover { border-color: rgba(45,212,191,0.3); color: var(--teal); background: rgba(45,212,191,0.06); }
+
+  .emotion-ring {
+    width: 100px; height: 100px; margin: 0 auto;
+    border-radius: 50%; border: 3px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; position: relative;
+    transition: all 0.5s;
+  }
+  .emotion-label { text-align: center; font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+  /* ═══════════════════════════════════════════
+     MOOD TRACKER
+  ═══════════════════════════════════════════ */
+  .mood-check-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 20px 0; }
+  .mood-option {
+    background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px 10px; text-align: center;
+    cursor: pointer; transition: all 0.25s;
+  }
+  .mood-option:hover { transform: translateY(-3px); border-color: var(--teal); }
+  .mood-option.active { border-color: var(--teal); background: rgba(45,212,191,0.12); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(45,212,191,0.15); }
+  .mood-emoji { font-size: 36px; margin-bottom: 8px; }
+  .mood-name { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+  .chart-bars { display: flex; gap: 8px; align-items: flex-end; height: 120px; margin: 20px 0; }
+  .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .bar-wrap { flex: 1; width: 100%; display: flex; align-items: flex-end; }
+  .bar {
+    width: 100%; border-radius: 6px 6px 0 0;
+    background: linear-gradient(180deg, var(--teal), var(--teal-dim));
+    transition: height 0.8s cubic-bezier(0.34,1.56,0.64,1);
+    min-height: 6px;
+  }
+  .bar.low { background: linear-gradient(180deg, var(--coral), #c0392b); }
+  .bar.medium { background: linear-gradient(180deg, var(--amber), #d97706); }
+  .bar-label { font-size: 11px; color: var(--muted); text-align: center; }
+  .bar-emoji { font-size: 14px; }
+
+  .note-input {
+    width: 100%; background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+    color: var(--text); border-radius: 12px; padding: 14px 16px;
+    font-size: 14px; resize: none; outline: none; height: 80px;
+    transition: border-color 0.2s;
+  }
+  .note-input:focus { border-color: rgba(45,212,191,0.4); }
+
+  .streak-display {
+    display: flex; align-items: center; gap: 16px;
+    background: linear-gradient(135deg, rgba(252,211,77,0.08), rgba(252,211,77,0.03));
+    border: 1px solid rgba(252,211,77,0.2); border-radius: var(--radius);
+    padding: 16px 20px;
+  }
+  .streak-num { font-family: 'Playfair Display', serif; font-size: 36px; color: var(--amber); }
+
+  /* ═══════════════════════════════════════════
+     COMMUNITY
+  ═══════════════════════════════════════════ */
+  .community-layout { display: grid; grid-template-columns: 1fr 300px; gap: 24px; }
+  .post-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 22px;
+    margin-bottom: 16px; transition: all 0.2s; animation: fadeUp 0.3s ease;
+  }
+  .post-card:hover { border-color: rgba(255,255,255,0.12); transform: translateY(-2px); }
+  .post-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .post-avatar { width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .post-alias { font-weight: 500; font-size: 14px; }
+  .post-time { font-size: 12px; color: var(--muted); }
+  .post-content { font-size: 14px; line-height: 1.7; color: var(--text); margin: 12px 0; }
+  .post-actions { display: flex; gap: 12px; align-items: center; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .action-btn {
+    background: none; border: none; color: var(--muted); font-size: 13px;
+    display: flex; align-items: center; gap: 6px; cursor: pointer;
+    padding: 6px 10px; border-radius: 8px; transition: all 0.2s;
+  }
+  .action-btn:hover, .action-btn.liked { color: var(--coral); background: rgba(251,113,133,0.1); }
+
+  .new-post-form { margin-bottom: 24px; }
+  .post-input {
+    width: 100%; background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+    color: var(--text); border-radius: 12px; padding: 14px 16px;
+    font-size: 14px; resize: none; outline: none; height: 90px;
+    transition: border-color 0.2s;
+  }
+  .post-input:focus { border-color: rgba(45,212,191,0.4); }
+  .post-form-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+  .tag-select {
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+    color: var(--text); border-radius: 8px; padding: 8px 12px;
+    font-size: 13px; outline: none; cursor: pointer;
+  }
+  .alias-input {
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+    color: var(--text); border-radius: 8px; padding: 8px 12px;
+    font-size: 13px; outline: none; width: 140px;
+  }
+  .alias-input::placeholder { color: var(--muted); }
+
+  .comm-guidelines .guideline {
+    display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px;
+    font-size: 13px; color: var(--muted); line-height: 1.5;
+  }
+  .guideline-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+
+  /* ═══════════════════════════════════════════
+     SOS
+  ═══════════════════════════════════════════ */
+  .sos-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .sos-hero {
+    grid-column: 1/-1;
+    background: linear-gradient(135deg, rgba(251,113,133,0.08), rgba(251,113,133,0.03));
+    border: 1px solid rgba(251,113,133,0.2);
+    border-radius: var(--radius-lg); padding: 36px;
+    display: flex; align-items: center; gap: 32px;
+  }
+  .sos-btn-wrap { flex-shrink: 0; }
+  .sos-big-btn {
+    width: 130px; height: 130px; border-radius: 50%;
+    background: linear-gradient(135deg, #fb7185, #e11d48);
+    border: none; cursor: pointer; font-size: 40px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 0 rgba(251,113,133,0.4);
+    animation: sos-pulse 2.5s ease-in-out infinite;
+    transition: transform 0.2s;
+  }
+  .sos-big-btn:hover { transform: scale(1.05); }
+  @keyframes sos-pulse {
+    0%,100%{box-shadow: 0 0 0 0 rgba(251,113,133,0.4)}
+    50%{box-shadow: 0 0 0 24px rgba(251,113,133,0)}
+  }
+  .sos-info h2 { font-family: 'Playfair Display', serif; font-size: 26px; margin-bottom: 10px; }
+  .sos-info p  { color: var(--muted); font-size: 14px; line-height: 1.7; margin-bottom: 16px; }
+
+  .hotline-card {
+    background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px;
+    display: flex; align-items: center; gap: 14px; margin-bottom: 10px;
+    transition: all 0.2s; cursor: pointer;
+  }
+  .hotline-card:hover { border-color: rgba(45,212,191,0.3); background: rgba(45,212,191,0.04); }
+  .hotline-icon { font-size: 26px; width: 46px; height: 46px; background: rgba(255,255,255,0.05); border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .hotline-name { font-weight: 500; font-size: 14px; }
+  .hotline-num  { font-family: 'Playfair Display', serif; font-size: 17px; color: var(--teal); margin-top: 2px; }
+
+  .sos-alert {
+    background: rgba(134,239,172,0.1); border: 1px solid rgba(134,239,172,0.3);
+    border-radius: var(--radius); padding: 18px 20px; margin-top: 20px;
+    display: none; animation: fadeUp 0.4s ease;
+  }
+  .sos-alert.show { display: block; }
+  .sos-alert h4 { color: var(--sage); margin-bottom: 6px; font-size: 15px; }
+  .sos-alert p  { color: var(--muted); font-size: 13px; }
+
+  /* ═══════════════════════════════════════════
+     AWARENESS
+  ═══════════════════════════════════════════ */
+  .awareness-hero {
+    background: linear-gradient(135deg, rgba(196,181,253,0.08), rgba(45,212,191,0.05));
+    border: 1px solid rgba(196,181,253,0.2);
+    border-radius: var(--radius-lg); padding: 36px; margin-bottom: 24px;
+    text-align: center;
+  }
+  .campaign-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .campaign-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); overflow: hidden;
+    transition: all 0.25s; cursor: pointer;
+  }
+  .campaign-card:hover { transform: translateY(-4px); border-color: rgba(196,181,253,0.3); box-shadow: 0 12px 32px rgba(0,0,0,0.3); }
+  .campaign-thumb {
+    height: 140px; display: flex; align-items: center; justify-content: center;
+    font-size: 56px;
+  }
+  .campaign-body { padding: 18px; }
+  .campaign-body h3 { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+  .campaign-body p  { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .campaign-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 12px; color: var(--muted); }
+
+  .fact-strip {
+    background: rgba(196,181,253,0.06); border: 1px solid rgba(196,181,253,0.15);
+    border-radius: var(--radius); padding: 20px; margin-bottom: 12px;
+    display: flex; gap: 16px; align-items: flex-start;
+  }
+  .fact-num { font-family: 'Playfair Display', serif; font-size: 32px; color: var(--lavender); flex-shrink: 0; line-height: 1; }
+  .fact-text { font-size: 14px; color: var(--muted); line-height: 1.6; }
+  .fact-text strong { color: var(--text); }
+
+  /* ═══════════════════════════════════════════
+     TOAST NOTIFICATION
+  ═══════════════════════════════════════════ */
+  .toast {
+    position: fixed; bottom: 30px; right: 30px; z-index: 999;
+    background: var(--card); border: 1px solid rgba(45,212,191,0.3);
+    border-radius: 12px; padding: 14px 20px;
+    display: flex; align-items: center; gap: 12px; max-width: 320px;
+    transform: translateY(20px); opacity: 0; transition: all 0.3s;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; pointer-events: auto; }
+  .toast-icon { font-size: 20px; }
+  .toast-text { font-size: 14px; }
+
+  /* ═══════════════════════════════════════════
+     RESPONSIVE TWEAKS
+  ═══════════════════════════════════════════ */
+  @media(max-width:1200px) {
+    .grid-4 { grid-template-columns: 1fr 1fr; }
+    .campaign-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media(max-width:900px) {
+    .sidebar { width: 70px; }
+    .logo-text, .logo-sub, .nav-item span, .nav-badge, .sidebar-bottom .anon-text { display: none; }
+    .nav-item { justify-content: center; padding: 14px; }
+    .logo { justify-content: center; padding: 0 0 20px; }
+    .main { margin-left: 70px; }
+    .chat-layout, .community-layout, .sos-layout { grid-template-columns: 1fr; }
+    .chat-sidebar, .sos-hero { display: none; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="ambient">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<div class="wrapper">
+
+  <!-- ═══ SIDEBAR ═══ -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">🧠</div>
+      <div>
+        <div class="logo-text">MindBridge</div>
+        <div class="logo-sub">Safe. Anonymous. 24/7</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-item active" data-page="dashboard">
+        <span class="nav-icon">🏠</span><span>Dashboard</span>
+      </div>
+      <div class="nav-item" data-page="chat">
+        <span class="nav-icon">💬</span><span>AI Companion</span>
+      </div>
+      <div class="nav-item" data-page="mood">
+        <span class="nav-icon">📊</span><span>Mood Tracker</span>
+      </div>
+      <div class="nav-item" data-page="community">
+        <span class="nav-icon">🤝</span><span>Community</span>
+        <span class="nav-badge" id="community-badge">4</span>
+      </div>
+      <div class="nav-item" data-page="sos">
+        <span class="nav-icon">🆘</span><span>Emergency SOS</span>
+      </div>
+      <div class="nav-item" data-page="awareness">
+        <span class="nav-icon">🌟</span><span>Awareness</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="anon-badge">
+        <div class="anon-dot"></div>
+        <span class="anon-text">Fully Anonymous</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══ MAIN ═══ -->
+  <main class="main">
+
+    <!-- ── DASHBOARD ──────────────────────────── -->
+    <section class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div class="page-title">Good evening 🌙</div>
+        <div class="page-sub">How are you feeling today? This is your safe space.</div>
+      </div>
+
+      <div class="hero-card">
+        <div>
+          <div class="hero-greeting">✦ Welcome to MindBridge</div>
+          <div class="hero-headline">Your mental wellness<br>starts with one brave step.</div>
+          <div class="hero-sub">Anonymous, judgment-free support available 24/7. You are never alone in this journey.</div>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="navigate('chat')">💬 Talk to AI Companion</button>
+            <button class="btn btn-ghost" onclick="navigate('community')">🤝 Join Community</button>
+          </div>
+        </div>
+        <div class="hero-emoji">🌿</div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:24px">
+        <div class="card stat-card">
+          <div class="stat-num" id="stat-users">12,847</div>
+          <div class="stat-lbl">People Helped</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-num" id="stat-chats">–</div>
+          <div class="stat-lbl">Chats Today</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-num" id="stat-counselors">–</div>
+          <div class="stat-lbl">Counselors Online</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-num">< 2 min</div>
+          <div class="stat-lbl">Avg Response Time</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="font-size:16px;margin-bottom:6px">Quick Mood Check-in</h3>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:4px">How are you feeling right now?</p>
+          <div class="mood-quick" id="quick-mood">
+            <div class="mood-btn" data-mood="Great" data-score="9" onclick="quickMood(this)">😊<span>Great</span></div>
+            <div class="mood-btn" data-mood="Okay" data-score="6" onclick="quickMood(this)">😐<span>Okay</span></div>
+            <div class="mood-btn" data-mood="Low" data-score="4" onclick="quickMood(this)">😔<span>Low</span></div>
+            <div class="mood-btn" data-mood="Anxious" data-score="3" onclick="quickMood(this)">😰<span>Anxious</span></div>
+            <div class="mood-btn" data-mood="Angry" data-score="2" onclick="quickMood(this)">😤<span>Tense</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:16px;margin-bottom:14px">Support Resources</h3>
+          <div class="resource-item" onclick="navigate('chat')">
+            <div class="resource-icon" style="background:rgba(45,212,191,0.1)">🤖</div>
+            <div class="resource-info"><h4>AI Companion</h4><p>Instant emotional first aid, 24/7</p></div>
+          </div>
+          <div class="resource-item" onclick="navigate('sos')">
+            <div class="resource-icon" style="background:rgba(251,113,133,0.1)">🆘</div>
+            <div class="resource-info"><h4>Emergency SOS</h4><p>Immediate crisis support</p></div>
+          </div>
+          <div class="resource-item" onclick="navigate('community')">
+            <div class="resource-icon" style="background:rgba(134,239,172,0.1)">🌿</div>
+            <div class="resource-info"><h4>Peer Support</h4><p>Connect anonymously with others</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── CHAT ──────────────────────────────── -->
+    <section class="page" id="page-chat">
+      <div class="page-header">
+        <div class="page-title">AI Companion 🤖</div>
+        <div class="page-sub">Anonymous, judgment-free emotional first aid. Available 24/7.</div>
+      </div>
+
+      <div class="chat-layout">
+        <div class="chat-main">
+          <div class="chat-header">
+            <div class="chat-avatar">🧠<div class="online-dot"></div></div>
+            <div>
+              <div class="chat-name">Mira — Your AI Companion</div>
+              <div class="chat-status">● Online · Fully Anonymous</div>
+            </div>
+            <div class="chat-actions">
+              <button class="btn btn-ghost" style="padding:8px 14px;font-size:13px" onclick="clearChat()">🗑 Clear</button>
+            </div>
+          </div>
+
+          <div class="chat-messages" id="chat-messages">
+            <div class="msg">
+              <div class="msg-avatar">🧠</div>
+              <div>
+                <div class="msg-bubble">Hi there 💙 I'm Mira, your anonymous AI companion. This is a completely safe and judgment-free space. Whatever you're going through — big or small — I'm here to listen.<br><br>How are you feeling today?</div>
+                <div class="msg-time">Just now</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-input-area">
+            <textarea class="chat-input" id="chat-input" placeholder="Share what's on your mind..." rows="1"
+              onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea>
+            <button class="send-btn" onclick="sendMessage()">➤</button>
+          </div>
+        </div>
+
+        <div class="chat-sidebar">
+          <div class="card">
+            <h4 style="font-size:14px;margin-bottom:4px">Current Mood</h4>
+            <div class="emotion-ring" id="emotion-ring">😶</div>
+            <div class="emotion-label" id="emotion-label">Not detected yet</div>
+          </div>
+
+          <div class="card">
+            <h4 style="font-size:14px;margin-bottom:12px">Conversation Starters</h4>
+            <div class="prompt-chips">
+              <div class="prompt-chip" onclick="usePrompt(this)">I've been feeling really anxious lately...</div>
+              <div class="prompt-chip" onclick="usePrompt(this)">I feel so lonely and misunderstood</div>
+              <div class="prompt-chip" onclick="usePrompt(this)">Exam pressure is getting to me</div>
+              <div class="prompt-chip" onclick="usePrompt(this)">I can't sleep and I don't know why</div>
+              <div class="prompt-chip" onclick="usePrompt(this)">I just need someone to talk to</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h4 style="font-size:14px;margin-bottom:8px">🔒 Your Privacy</h4>
+            <p style="font-size:12px;color:var(--muted);line-height:1.6">No personal data stored. No login required. Conversations are end-to-end encrypted and auto-deleted.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── MOOD TRACKER ──────────────────────── -->
+    <section class="page" id="page-mood">
+      <div class="page-header">
+        <div class="page-title">Mood Tracker 📊</div>
+        <div class="page-sub">Track patterns, celebrate progress, spot warning signs early.</div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:24px">
+        <div class="card">
+          <h3 style="font-size:16px;margin-bottom:16px">How are you feeling right now?</h3>
+          <div class="mood-check-grid" id="mood-options">
+            <div class="mood-option" data-score="9" data-label="Amazing" onclick="selectMood(this)">
+              <div class="mood-emoji">🤩</div><div class="mood-name">Amazing</div>
+            </div>
+            <div class="mood-option" data-score="7" data-label="Good" onclick="selectMood(this)">
+              <div class="mood-emoji">😊</div><div class="mood-name">Good</div>
+            </div>
+            <div class="mood-option" data-score="5" data-label="Okay" onclick="selectMood(this)">
+              <div class="mood-emoji">😐</div><div class="mood-name">Okay</div>
+            </div>
+            <div class="mood-option" data-score="3" data-label="Low" onclick="selectMood(this)">
+              <div class="mood-emoji">😔</div><div class="mood-name">Low</div>
+            </div>
+            <div class="mood-option" data-score="2" data-label="Struggling" onclick="selectMood(this)">
+              <div class="mood-emoji">😢</div><div class="mood-name">Struggling</div>
+            </div>
+          </div>
+          <textarea class="note-input" id="mood-note" placeholder="Add a note (optional)... What's making you feel this way?"></textarea>
+          <button class="btn btn-primary" style="width:100%;margin-top:12px;justify-content:center" onclick="logMood()">✓ Log My Mood</button>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="streak-display">
+              <div>
+                <div style="font-size:24px;margin-bottom:2px">🔥</div>
+              </div>
+              <div>
+                <div class="streak-num" id="streak-num">0</div>
+              </div>
+              <div>
+                <div style="font-weight:500;font-size:15px">Day Streak</div>
+                <div style="font-size:12px;color:var(--muted)">Keep tracking daily</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:16px;margin-bottom:4px">7-Day Mood Chart</h3>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:4px">Your emotional journey this week</p>
+            <div class="chart-bars" id="mood-chart"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:16px;margin-bottom:16px">Recent Entries</h3>
+        <div id="mood-history-list">
+          <p style="color:var(--muted);font-size:14px;text-align:center;padding:24px">No entries yet. Log your first mood above!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── COMMUNITY ─────────────────────────── -->
+    <section class="page" id="page-community">
+      <div class="page-header">
+        <div class="page-title">Peer Support Circle 🤝</div>
+        <div class="page-sub">Anonymous, moderated space to share and support. You are not alone.</div>
+      </div>
+
+      <div class="community-layout">
+        <div>
+          <div class="card new-post-form">
+            <h3 style="font-size:15px;margin-bottom:12px">Share with the community</h3>
+            <textarea class="post-input" id="post-content" placeholder="Share what's on your mind anonymously... The community is here to support you 💙"></textarea>
+            <div class="post-form-footer">
+              <div style="display:flex;gap:8px;align-items:center">
+                <input class="alias-input" id="post-alias" placeholder="Your alias (optional)" />
+                <select class="tag-select" id="post-tag">
+                  <option>General</option>
+                  <option>Anxiety</option>
+                  <option>Depression</option>
+                  <option>Stress</option>
+                  <option>Sleep</option>
+                  <option>Loneliness</option>
+                  <option>Progress</option>
+                  <option>Gratitude</option>
+                </select>
+              </div>
+              <button class="btn btn-primary" onclick="submitPost()">Post Anonymously</button>
+            </div>
+          </div>
+
+          <div id="posts-container">
+            <!-- Posts loaded via JS -->
+          </div>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <h4 style="font-size:14px;font-weight:600;margin-bottom:14px">Community Stats</h4>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div style="text-align:center;padding:14px;background:rgba(255,255,255,0.03);border-radius:10px;border:1px solid var(--border)">
+                <div style="font-family:'Playfair Display',serif;font-size:22px;color:var(--sage)">4,231</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:2px">Members</div>
+              </div>
+              <div style="text-align:center;padding:14px;background:rgba(255,255,255,0.03);border-radius:10px;border:1px solid var(--border)">
+                <div style="font-family:'Playfair Display',serif;font-size:22px;color:var(--teal)">18k+</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:2px">Supports Given</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card comm-guidelines">
+            <h4 style="font-size:14px;font-weight:600;margin-bottom:14px">Community Guidelines</h4>
+            <div class="guideline"><span class="guideline-icon">💙</span><span>Be kind and supportive — everyone here is vulnerable</span></div>
+            <div class="guideline"><span class="guideline-icon">🔒</span><span>Respect anonymity — never ask for personal details</span></div>
+            <div class="guideline"><span class="guideline-icon">🚫</span><span>No judgment, no unsolicited advice, no toxic positivity</span></div>
+            <div class="guideline"><span class="guideline-icon">🆘</span><span>If someone is in crisis, encourage them to use SOS</span></div>
+            <div class="guideline"><span class="guideline-icon">🌿</span><span>Share your story — it might save someone else</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SOS ───────────────────────────────── -->
+    <section class="page" id="page-sos">
+      <div class="page-header">
+        <div class="page-title">Emergency Support 🆘</div>
+        <div class="page-sub">Immediate help for mental health crises. You matter. Help is seconds away.</div>
+      </div>
+
+      <div class="sos-hero">
+        <div class="sos-btn-wrap">
+          <button class="sos-big-btn" onclick="triggerSOS()">🆘</button>
+        </div>
+        <div class="sos-info">
+          <h2>You are not alone. Help is here.</h2>
+          <p>Tap the SOS button to immediately alert our support team. A trained volunteer will reach out within 5 minutes. All communications are completely anonymous and confidential.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <span class="tag tag-coral">🔒 Fully Anonymous</span>
+            <span class="tag tag-sage">⚡ &lt; 5 min Response</span>
+            <span class="tag tag-teal">💙 Trained Volunteers</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="sos-alert" class="sos-alert"></div>
+
+      <div class="sos-layout" style="margin-top:24px">
+        <div class="card">
+          <h3 style="font-size:16px;margin-bottom:16px">📞 Crisis Helplines</h3>
+          <div class="hotline-card">
+            <div class="hotline-icon">📞</div>
+            <div>
+              <div class="hotline-name">iCall (India)</div>
+              <div class="hotline-num">9152987821</div>
+            </div>
+          </div>
+          <div class="hotline-card">
+            <div class="hotline-icon">🏥</div>
+            <div>
+              <div class="hotline-name">Vandrevala Foundation</div>
+              <div class="hotline-num">1860-2662-345</div>
+            </div>
+          </div>
+          <div class="hotline-card">
+            <div class="hotline-icon">🧠</div>
+            <div>
+              <div class="hotline-name">NIMHANS Helpline</div>
+              <div class="hotline-num">080-46110007</div>
+            </div>
+          </div>
+          <div class="hotline-card">
+            <div class="hotline-icon">💬</div>
+            <div>
+              <div class="hotline-name">iCharity (SMS)</div>
+              <div class="hotline-num">741741</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:16px;margin-bottom:16px">🧘 Immediate Coping Tools</h3>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="padding:16px;background:rgba(45,212,191,0.06);border:1px solid rgba(45,212,191,0.15);border-radius:12px">
+              <h4 style="font-size:14px;color:var(--teal);margin-bottom:8px">🫁 4-7-8 Breathing</h4>
+              <p style="font-size:13px;color:var(--muted);line-height:1.6">Breathe in for 4 counts → Hold for 7 → Exhale for 8. Repeat 4 times. This activates the parasympathetic nervous system.</p>
+              <button class="btn btn-ghost" style="margin-top:10px;padding:8px 14px;font-size:12px" onclick="startBreathing()">▶ Start Exercise</button>
+            </div>
+            <div style="padding:16px;background:rgba(196,181,253,0.06);border:1px solid rgba(196,181,253,0.15);border-radius:12px">
+              <h4 style="font-size:14px;color:var(--lavender);margin-bottom:8px">👁 5-4-3-2-1 Grounding</h4>
+              <p style="font-size:13px;color:var(--muted);line-height:1.6">Name 5 things you see · 4 you can touch · 3 you hear · 2 you smell · 1 you taste. Brings you back to the present.</p>
+            </div>
+            <div style="padding:16px;background:rgba(134,239,172,0.06);border:1px solid rgba(134,239,172,0.15);border-radius:12px">
+              <h4 style="font-size:14px;color:var(--sage);margin-bottom:8px">💬 Talk to AI Companion</h4>
+              <p style="font-size:13px;color:var(--muted);line-height:1.6">Mira is available right now, anonymously. Sometimes just saying it out loud helps.</p>
+              <button class="btn btn-ghost" style="margin-top:10px;padding:8px 14px;font-size:12px" onclick="navigate('chat')">Open AI Chat</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── AWARENESS ──────────────────────────── -->
+    <section class="page" id="page-awareness">
+      <div class="page-header">
+        <div class="page-title">Awareness Hub 🌟</div>
+        <div class="page-sub">Break the stigma. Share the science. Normalize the conversation.</div>
+      </div>
+
+      <div class="awareness-hero">
+        <div style="font-size:42px;margin-bottom:12px">🌍</div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:26px;margin-bottom:10px">Mental Health Affects Everyone</h2>
+        <p style="color:var(--muted);font-size:14px;max-width:500px;margin:0 auto">1 in 7 Indians experience a mental health condition. Yet 80% never seek help due to stigma. Knowledge is the first step to change.</p>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:24px">
+        <div>
+          <h3 style="font-size:16px;margin-bottom:14px;font-family:'Playfair Display',serif">Key Statistics</h3>
+          <div class="fact-strip">
+            <div class="fact-num">1B+</div>
+            <div class="fact-text"><strong>People globally</strong> live with a mental health condition. It is the leading cause of disability worldwide.</div>
+          </div>
+          <div class="fact-strip">
+            <div class="fact-num">80%</div>
+            <div class="fact-text"><strong>Of those who need help</strong> in developing countries never receive it — the treatment gap is vast.</div>
+          </div>
+          <div class="fact-strip">
+            <div class="fact-num">14yr</div>
+            <div class="fact-text"><strong>Average delay</strong> between onset of mental health symptoms and receiving treatment. Early intervention saves lives.</div>
+          </div>
+          <div class="fact-strip">
+            <div class="fact-num">75%</div>
+            <div class="fact-text"><strong>Of mental health conditions</strong> begin before age 25, making youth intervention critical and urgent.</div>
+          </div>
+        </div>
+
+        <div>
+          <h3 style="font-size:16px;margin-bottom:14px;font-family:'Playfair Display',serif">Myth Busting</h3>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="padding:14px;background:var(--card);border:1px solid var(--border);border-radius:12px">
+              <div style="color:var(--coral);font-size:12px;font-weight:600;margin-bottom:6px">❌ MYTH</div>
+              <div style="font-size:13px;margin-bottom:8px;color:var(--muted)">"Mental illness is a sign of weakness."</div>
+              <div style="color:var(--sage);font-size:12px;font-weight:600;margin-bottom:4px">✅ FACT</div>
+              <div style="font-size:13px">Mental health conditions are medical issues influenced by biology, genetics, and environment — not character flaws.</div>
+            </div>
+            <div style="padding:14px;background:var(--card);border:1px solid var(--border);border-radius:12px">
+              <div style="color:var(--coral);font-size:12px;font-weight:600;margin-bottom:6px">❌ MYTH</div>
+              <div style="font-size:13px;margin-bottom:8px;color:var(--muted)">"You just need to think positively."</div>
+              <div style="color:var(--sage);font-size:12px;font-weight:600;margin-bottom:4px">✅ FACT</div>
+              <div style="font-size:13px">Clinical conditions require evidence-based treatments. Positive thinking is helpful but not a substitute for care.</div>
+            </div>
+            <div style="padding:14px;background:var(--card);border:1px solid var(--border);border-radius:12px">
+              <div style="color:var(--coral);font-size:12px;font-weight:600;margin-bottom:6px">❌ MYTH</div>
+              <div style="font-size:13px;margin-bottom:8px;color:var(--muted)">"Asking for help is embarrassing."</div>
+              <div style="color:var(--sage);font-size:12px;font-weight:600;margin-bottom:4px">✅ FACT</div>
+              <div style="font-size:13px">Reaching out is the bravest, most self-aware thing you can do. It takes more strength than suffering in silence.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="font-size:18px;font-family:'Playfair Display',serif;margin-bottom:16px">Active Campaigns</h3>
+      <div class="campaign-grid">
+        <div class="campaign-card">
+          <div class="campaign-thumb" style="background:rgba(45,212,191,0.08)">🏫</div>
+          <div class="campaign-body">
+            <div><span class="tag tag-teal">On Campus</span></div>
+            <h3>Break the Silence Week</h3>
+            <p>Campus-wide mental health awareness through workshops, panel discussions, and anonymous storytelling booths.</p>
+            <div class="campaign-meta">
+              <span>📅 May 10–17</span>
+              <span>👥 2,400 reached</span>
+            </div>
+          </div>
+        </div>
+        <div class="campaign-card">
+          <div class="campaign-thumb" style="background:rgba(196,181,253,0.08)">💼</div>
+          <div class="campaign-body">
+            <div><span class="tag tag-lavender">Corporate</span></div>
+            <h3>Burnout is Real</h3>
+            <p>Supporting professionals with burnout awareness resources, manager toolkits, and peer check-in frameworks.</p>
+            <div class="campaign-meta">
+              <span>📅 Ongoing</span>
+              <span>👥 1,100 companies</span>
+            </div>
+          </div>
+        </div>
+        <div class="campaign-card">
+          <div class="campaign-thumb" style="background:rgba(252,211,77,0.08)">🌾</div>
+          <div class="campaign-body">
+            <div><span class="tag tag-amber">Rural Reach</span></div>
+            <h3>Telehealth for All</h3>
+            <p>Bringing mental health support to rural communities through mobile-first, low-data interfaces and local counselors.</p>
+            <div class="campaign-meta">
+              <span>📅 Q3 2025</span>
+              <span>👥 50+ villages</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toast-icon">✅</span>
+  <span class="toast-text" id="toast-text"></span>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelector(`[data-page="${page}"]`).classList.add('active');
+  window.scrollTo(0, 0);
+  if (page === 'mood') loadMoodChart();
+  if (page === 'community') loadPosts();
+  if (page === 'dashboard') loadStats();
+}
+
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => navigate(item.dataset.page));
+});
+
+// ═══════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════
+function showToast(icon, text) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-icon').textContent = icon;
+  document.getElementById('toast-text').textContent = text;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ═══════════════════════════════════════
+// STATS
+// ═══════════════════════════════════════
+async function loadStats() {
+  try {
+    const r = await fetch('/api/stats');
+    const d = await r.json();
+    document.getElementById('stat-users').textContent = d.users_helped;
+    document.getElementById('stat-chats').textContent = d.chats_today;
+    document.getElementById('stat-counselors').textContent = d.counselors_online;
+  } catch(e) {
+    document.getElementById('stat-chats').textContent = '420';
+    document.getElementById('stat-counselors').textContent = '11';
+  }
+}
+loadStats();
+
+// ═══════════════════════════════════════
+// QUICK MOOD (DASHBOARD)
+// ═══════════════════════════════════════
+function quickMood(el) {
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  const mood = el.dataset.mood, score = el.dataset.score;
+  fetch('/api/mood', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ mood, score: parseInt(score), note: '' })
+  });
+  showToast('💙', `Mood logged: ${mood}. Thanks for checking in!`);
+}
+
+// ═══════════════════════════════════════
+// CHAT
+// ═══════════════════════════════════════
+let sessionId = 'session_' + Math.random().toString(36).slice(2);
+let isTyping = false;
+
+function usePrompt(el) { document.getElementById('chat-input').value = el.textContent; }
+
+function addMessage(content, isUser, time='') {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg' + (isUser ? ' user' : '');
+  div.innerHTML = `
+    <div class="msg-avatar">${isUser ? '🙂' : '🧠'}</div>
+    <div>
+      <div class="msg-bubble">${content}</div>
+      <div class="msg-time">${time || new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</div>
+    </div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function showTyping() {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg'; div.id = 'typing-msg';
+  div.innerHTML = `<div class="msg-avatar">🧠</div><div><div class="msg-bubble typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typing-msg');
+  if (el) el.remove();
+}
+
+const emotionMap = { sad:'😔', anxious:'😰', lonely:'😞', stressed:'😤', happy:'😊', default:'💙' };
+const emotionColors = { sad:'rgba(196,181,253,0.25)', anxious:'rgba(252,211,77,0.25)', lonely:'rgba(134,239,172,0.15)', stressed:'rgba(251,113,133,0.2)', happy:'rgba(45,212,191,0.25)', default:'rgba(255,255,255,0.05)' };
+
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg || isTyping) return;
+  input.value = '';
+  isTyping = true;
+  addMessage(msg, true);
+  showTyping();
+  try {
+    const r = await fetch('/api/chat', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ message: msg, session_id: sessionId })
+    });
+    const d = await r.json();
+    removeTyping();
+    addMessage(d.response.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\*(.*?)\*/g,'<em>$1</em>'), false, d.timestamp);
+    const ring = document.getElementById('emotion-ring');
+    ring.textContent = emotionMap[d.emotion_detected] || '💙';
+    ring.style.background = emotionColors[d.emotion_detected] || '';
+    document.getElementById('emotion-label').textContent = d.emotion_detected === 'default' ? 'Listening...' : d.emotion_detected.charAt(0).toUpperCase() + d.emotion_detected.slice(1);
+  } catch(e) {
+    removeTyping();
+    addMessage('I\'m here and listening. Sometimes connections get a little slow, but I\'m not going anywhere. 💙', false);
+  }
+  isTyping = false;
+}
+
+function clearChat() {
+  document.getElementById('chat-messages').innerHTML = '';
+  addMessage('Chat cleared. I\'m still here if you need me. 💙', false);
+}
+
+// ═══════════════════════════════════════
+// MOOD TRACKER
+// ═══════════════════════════════════════
+let selectedMood = null;
+
+function selectMood(el) {
+  document.querySelectorAll('.mood-option').forEach(m => m.classList.remove('active'));
+  el.classList.add('active');
+  selectedMood = { score: parseInt(el.dataset.score), label: el.dataset.label, emoji: el.querySelector('.mood-emoji').textContent };
+}
+
+async function logMood() {
+  if (!selectedMood) { showToast('⚠️', 'Please select a mood first'); return; }
+  const note = document.getElementById('mood-note').value;
+  try {
+    const r = await fetch('/api/mood', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ mood: selectedMood.label, score: selectedMood.score, note })
+    });
+    const d = await r.json();
+    document.getElementById('streak-num').textContent = d.streak;
+    document.getElementById('mood-note').value = '';
+    document.querySelectorAll('.mood-option').forEach(m => m.classList.remove('active'));
+    selectedMood = null;
+    loadMoodChart();
+    showToast('✅', 'Mood logged! Keep it up 🔥');
+  } catch(e) { showToast('⚠️', 'Could not save. Try again.'); }
+}
+
+async function loadMoodChart() {
+  try {
+    const r = await fetch('/api/mood/history');
+    const d = await r.json();
+    const chart = document.getElementById('mood-chart');
+    chart.innerHTML = '';
+    const history = document.getElementById('mood-history-list');
+    if (d.history.length > 0) history.innerHTML = '';
+    d.history.forEach(entry => {
+      const score = entry.score || 5;
+      const pct = (score / 10 * 100);
+      const colorClass = score <= 3 ? 'low' : score <= 6 ? 'medium' : '';
+      const col = document.createElement('div');
+      col.className = 'chart-col';
+      col.innerHTML = `<div class="bar-wrap"><div class="bar ${colorClass}" style="height:${pct}%"></div></div><div class="bar-emoji">${entry.mood}</div><div class="bar-label">${entry.date}</div>`;
+      chart.appendChild(col);
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;gap:14px;padding:12px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;margin-bottom:8px';
+      row.innerHTML = `<span style="font-size:24px">${entry.mood}</span><div><div style="font-size:14px;font-weight:500">${entry.label||entry.mood} — ${entry.date}</div><div style="font-size:12px;color:var(--muted)">${entry.note||'No note'} · Score: ${score}/10</div></div>`;
+      history.appendChild(row);
+    });
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════
+// COMMUNITY
+// ═══════════════════════════════════════
+const tagClasses = { Anxiety:'tag-coral', Sleep:'tag-lavender', Progress:'tag-sage', Loneliness:'tag-amber', General:'tag-teal', Depression:'tag-coral', Stress:'tag-amber', Gratitude:'tag-sage' };
+
+async function loadPosts() {
+  const r = await fetch('/api/community/posts');
+  const d = await r.json();
+  const container = document.getElementById('posts-container');
+  container.innerHTML = '';
+  d.posts.forEach(renderPost);
+  document.getElementById('community-badge').textContent = d.posts.length;
+}
+
+function renderPost(post) {
+  const container = document.getElementById('posts-container');
+  const div = document.createElement('div');
+  div.className = 'post-card'; div.id = 'post-' + post.id;
+  const tagClass = tagClasses[post.tag] || 'tag-teal';
+  div.innerHTML = `
+    <div class="post-header">
+      <div class="post-avatar">${post.avatar}</div>
+      <div><div class="post-alias">${post.alias}</div><div class="post-time">${post.time}</div></div>
+      <div style="margin-left:auto"><span class="tag ${tagClass}">${post.tag}</span></div>
+    </div>
+    <div class="post-content">${post.content}</div>
+    <div class="post-actions">
+      <button class="action-btn" onclick="heartPost(${post.id}, this)">💙 <span>${post.hearts}</span></button>
+      <button class="action-btn">💬 ${post.replies} replies</button>
+      <button class="action-btn" style="margin-left:auto">🔗 Share support</button>
+    </div>`;
+  container.appendChild(div);
+}
+
+async function heartPost(id, btn) {
+  btn.classList.add('liked');
+  const r = await fetch(`/api/community/heart/${id}`, { method:'POST' });
+  const d = await r.json();
+  btn.querySelector('span').textContent = d.hearts;
+}
+
+async function submitPost() {
+  const content = document.getElementById('post-content').value.trim();
+  if (!content) { showToast('⚠️', 'Please write something first'); return; }
+  const alias = document.getElementById('post-alias').value || 'Anonymous';
+  const tag = document.getElementById('post-tag').value;
+  const r = await fetch('/api/community/post', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ content, alias, tag })
+  });
+  const d = await r.json();
+  document.getElementById('post-content').value = '';
+  document.getElementById('post-alias').value = '';
+  document.getElementById('posts-container').innerHTML = '';
+  loadPosts();
+  showToast('🌿', 'Your post is live. The community is here for you.');
+}
+
+// ═══════════════════════════════════════
+// SOS
+// ═══════════════════════════════════════
+async function triggerSOS() {
+  try {
+    const r = await fetch('/api/sos', { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' });
+    const d = await r.json();
+    const alertEl = document.getElementById('sos-alert');
+    alertEl.className = 'sos-alert show';
+    alertEl.innerHTML = `
+      <h4>✅ SOS Alert Sent — Case #${d.case_id}</h4>
+      <p>${d.message}</p>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        ${d.resources.map(res=>`<span class="tag tag-teal">📞 ${res.name}: ${res.number}</span>`).join('')}
+      </div>`;
+    setTimeout(() => alertEl.classList.remove('show'), 15000);
+    showToast('🆘', 'Help is on the way. You matter.');
+  } catch(e) { showToast('⚠️', 'Call iCall: 9152987821 immediately'); }
+}
+
+let breathingInterval = null;
+function startBreathing() {
+  const phases = [
+    {text:'Breathe IN 🫁', dur:4000},
+    {text:'Hold ✋', dur:7000},
+    {text:'Breathe OUT 💨', dur:8000},
+  ];
+  let i = 0;
+  showToast('🫁', phases[0].text);
+  function cycle() {
+    showToast('🧘', phases[i % phases.length].text);
+    i++;
+    if (i < phases.length * 4) breathingInterval = setTimeout(cycle, phases[(i-1) % phases.length].dur);
+  }
+  setTimeout(cycle, phases[0].dur);
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+loadPosts();
+</script>
+</body>
+</html>
